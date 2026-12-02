@@ -1,0 +1,28 @@
+#!/bin/bash
+
+echo "=========================================="
+echo " SYSTEM POWER & SLEEP STATUS"
+echo "=========================================="
+
+for target in sleep.target suspend.target hibernate.target hybrid-sleep.target; do
+    status=$(systemctl is-enabled $target 2>/dev/null)
+    if [ "$status" = "masked" ]; then
+        echo " [LOCKED] $target is masked (symlinked to /dev/null)"
+    else
+        echo " [ACTIVE] $target is $status"
+    fi
+done
+
+echo ""
+echo "=========================================="
+echo " RUNNING DOCKER SERVICES"
+echo "=========================================="
+
+if command -v docker >/dev/null 2>&1; then
+    docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+else
+    echo " Docker is not installed or not in PATH."
+fi
+echo "=========================================="
+echo ""
+
